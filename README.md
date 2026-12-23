@@ -1,10 +1,142 @@
-Book My Doctor
-Project Overview
-The Book My Doctor system is designed to facilitate both patients and doctors by providing a streamlined platform for managing medical appointments and records.
+# BookMyDoc
 
-Features
-Doctor Availability: Patients can easily view the availability of doctors and filter them based on their specialization, ensuring they find the right doctor for their needs.
-Appointment Booking: Patients can request appointments with doctors directly through the system.
-Doctor Details: Detailed profiles of doctors, including their specialties, qualifications, and availability, are accessible to patients.
-Prescription Management: Patients can access their prescriptions digitally, eliminating the risk of losing important medical records.
-Secure Record Keeping: Medical records and prescriptions are securely stored, ensuring easy access for both patients and doctors without the fear of data loss.
+A full-stack **medical appointment booking and prescription management platform** built with **Spring Boot**, **Spring Security (JWT)**, **React 18**, and **MySQL**.
+
+![Java](https://img.shields.io/badge/Java-1.8-ED8B00?style=flat-square&logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-2.2.2-6DB33F?style=flat-square&logo=springboot&logoColor=white)
+![Spring Security](https://img.shields.io/badge/Spring_Security-JWT-6DB33F?style=flat-square&logo=springsecurity&logoColor=white)
+![React](https://img.shields.io/badge/React-18.2-61DAFB?style=flat-square&logo=react&logoColor=black)
+![MySQL](https://img.shields.io/badge/MySQL-Database-4479A1?style=flat-square&logo=mysql&logoColor=white)
+![Maven](https://img.shields.io/badge/Maven-Build-C71A36?style=flat-square&logo=apachemaven&logoColor=white)
+
+![BookMyDoc Landing Page](Landing%20page.png)
+
+---
+
+## Features
+
+- **Role-Based Workflows** — Separate experiences and APIs for **Patients**, **Doctors**, and **Admins**
+- **Authentication & Authorization** — Stateless **JWT** authentication filter (`JwtFilter`, `JwtUtil`) with Spring Security
+- **Doctor Directory** — Browse registered doctors, filter by specialization, and view profiles & availability
+- **Appointment Management** — Patients can book & update appointments; admins can assign doctors; doctors can update appointment status and prescriptions
+- **Clean Error Handling** — Centralized global exception handling via `@ControllerAdvice` (`MyControllerAdvice`) and custom exceptions (`UserNotFoundException`, `AppointmentNotFoundException`)
+- **Responsive UI** — React 18 frontend with React Router v6, Axios API integration, and Toast notifications
+
+---
+
+## Tech Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Backend** | Java, Spring Boot, Spring Web, Spring Data JPA, Spring Security, JWT, Log4j2 |
+| **Frontend** | React 18, React Router v6, Axios, React Toastify |
+| **Database** | MySQL |
+| **Build Tools** | Maven Wrapper (`mvnw`), npm |
+
+---
+
+## Project Structure
+
+```text
+BookMyDoc/
+├── Landing page.png
+├── book-my-doctor-backend/
+│   ├── pom.xml
+│   └── src/main/java/com/bookmydoctor/
+│       ├── advice/          # Global exception handler
+│       ├── config/          # Application & Security configs
+│       ├── controller/      # REST controllers (User, Doctor, Patient, Appointment)
+│       ├── dao/             # Spring Data JPA repositories
+│       ├── dto/             # Request/Response DTOs
+│       ├── entity/          # JPA entities (User, Appointment)
+│       ├── exception/       # Custom exceptions
+│       ├── filter/          # JWT request filter
+│       ├── interceptor/     # Request header interceptor
+│       ├── service/         # Business logic & UserDetailsService
+│       └── utility/         # Constants, Helper, JwtUtil
+└── book-my-doctor-frontend/
+    ├── package.json
+    └── src/
+        ├── AppointmentComponent/
+        ├── NavbarComponent/
+        ├── UserComponent/
+        └── page/
+```
+
+---
+
+## API Endpoints
+
+### User (`api/user/`)
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/user/roles` | List available user roles |
+| `GET` | `/api/user/gender` | List gender options |
+| `POST` | `/api/user/register` | Register a new user |
+| `POST` | `/api/user/login` | Authenticate user and issue JWT |
+| `GET` | `/api/user/id` | Fetch user by ID |
+| `GET` | `/api/user/delete/id` | Delete user by ID |
+
+### Doctor (`api/doctor/`)
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `POST` | `/api/doctor/register` | Register a doctor |
+| `GET` | `/api/doctor/all` | List all doctors |
+| `GET` | `/api/doctor/specialist/all` | List doctor specializations |
+
+### Patient (`api/patient/`)
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/patient/all` | List all patients |
+| `GET` | `/api/patient/bloodgroup/all` | List blood group options |
+
+### Appointment (`api/appointment/`)
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `POST` | `/api/appointment/patient/add` | Create a patient appointment request |
+| `GET` | `/api/appointment/all` | List all appointments |
+| `GET` | `/api/appointment/id` | Fetch appointment by ID |
+| `GET` | `/api/appointment/patient/id` | Fetch appointments for a patient |
+| `GET` | `/api/appointment/doctor/id` | Fetch appointments for a doctor |
+| `POST` | `/api/appointment/admin/assign/doctor` | Assign a doctor to an appointment |
+| `POST` | `/api/appointment/doctor/update` | Update appointment details/status as doctor |
+| `POST` | `/api/appointment/patient/update` | Update appointment details as patient |
+
+---
+
+## Local Setup
+
+### Prerequisites
+- Java 8+ (JDK)
+- MySQL running on `localhost:3306`
+- Node.js & npm
+
+### 1. Configure & Run Backend
+1. Navigate to the backend folder:
+   ```bash
+   cd book-my-doctor-backend
+   ```
+2. Update your local MySQL credentials in `src/main/resources/application.properties` (the database `book_my_doctor` is auto-created via `createDatabaseIfNotExist=true`):
+   ```properties
+   spring.datasource.url=jdbc:mysql://localhost:3306/book_my_doctor?createDatabaseIfNotExist=true&useUnicode=true
+   spring.datasource.username=your_mysql_user
+   spring.datasource.password=your_mysql_password
+   ```
+3. Start the Spring Boot server:
+   ```bash
+   ./mvnw spring-boot:run
+   ```
+   *(On Windows, use `mvnw.cmd spring-boot:run`.)*
+
+### 2. Run Frontend
+1. Open a new terminal and navigate to the frontend folder:
+   ```bash
+   cd book-my-doctor-frontend
+   ```
+2. Install dependencies and start the dev server:
+   ```bash
+   npm install
+   npm start
+   ```
+
+> **Note:** For production deployments, move database credentials and JWT secrets into environment variables rather than storing them in `application.properties`.
