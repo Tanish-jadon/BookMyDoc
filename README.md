@@ -35,6 +35,20 @@ A full-stack **medical appointment booking and prescription management platform*
 
 ---
 
+## Architecture
+
+```mermaid
+flowchart LR
+    Client["React 18 Frontend<br/>(Axios + Router v6)"] -->|HTTP / Bearer JWT| Filter["JwtFilter & Spring Security"]
+    Filter --> Controllers["REST Controllers<br/>(User · Doctor · Patient · Appointment)"]
+    Controllers --> Services["Service Layer<br/>(Business Logic)"]
+    Services --> DAO["Spring Data JPA<br/>(UserDao · AppointmentDao)"]
+    DAO --> DB[("MySQL<br/>book_my_doctor")]
+    Controllers -.->|Exceptions| Advice["Global Exception Handler<br/>(@ControllerAdvice)"]
+```
+
+---
+
 ## Project Structure
 
 ```text
@@ -116,11 +130,21 @@ BookMyDoc/
    ```bash
    cd book-my-doctor-backend
    ```
-2. Update your local MySQL credentials in `src/main/resources/application.properties` (the database `book_my_doctor` is auto-created via `createDatabaseIfNotExist=true`):
+2. Set your MySQL credentials using environment variables (recommended) or override them locally in `src/main/resources/application.properties`:
    ```properties
    spring.datasource.url=jdbc:mysql://localhost:3306/book_my_doctor?createDatabaseIfNotExist=true&useUnicode=true
-   spring.datasource.username=your_mysql_user
-   spring.datasource.password=your_mysql_password
+   spring.datasource.username=${DB_USERNAME:root}
+   spring.datasource.password=${DB_PASSWORD:}
+   ```
+   Example (PowerShell):
+   ```powershell
+   $env:DB_USERNAME="root"
+   $env:DB_PASSWORD="your_mysql_password"
+   ```
+   Example (bash/zsh):
+   ```bash
+   export DB_USERNAME=root
+   export DB_PASSWORD=your_mysql_password
    ```
 3. Start the Spring Boot server:
    ```bash
@@ -139,4 +163,4 @@ BookMyDoc/
    npm start
    ```
 
-> **Note:** For production deployments, move database credentials and JWT secrets into environment variables rather than storing them in `application.properties`.
+> **Note:** For production deployments, always supply `DB_USERNAME`, `DB_PASSWORD`, and JWT signing secrets via environment variables or a secret manager.
